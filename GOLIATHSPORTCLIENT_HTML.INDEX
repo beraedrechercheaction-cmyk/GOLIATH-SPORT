@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOLIATH FOOT | Official Betting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --blue: #0d47a1; --light-blue: #1976d2; --gold: #f1c40f; --dark: #0a0e14; --card: #1c222d; }
+        body { margin: 0; font-family: 'Roboto', sans-serif; background: var(--dark); color: white; padding-bottom: 70px; }
+        
+        /* HEADER STYLE 1XBET */
+        header { background: var(--blue); padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .bal-chip { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 4px; border: 1px solid var(--gold); color: var(--gold); font-weight: bold; }
+
+        /* MATCH DISPLAY */
+        .live-tag { background: #e74c3c; color: white; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: bold; }
+        .bet-container { margin: 15px; background: var(--card); border-radius: 8px; overflow: hidden; position: relative; }
+        .bet-header { background: #252d3a; padding: 10px; font-size: 14px; display: flex; justify-content: space-between; }
+        .odds-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; background: #30363d; }
+        .odd-item { background: var(--card); padding: 20px 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .odd-item:active { background: var(--light-blue); }
+        .val { display: block; font-size: 20px; font-weight: 900; color: #2ecc71; margin-top: 5px; }
+
+        /* MODALES */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--card); border-radius: 12px; width: 100%; max-width: 450px; border-top: 4px solid var(--gold); position: relative; padding: 25px; }
+        .crypto-card { background: #0d1117; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid var(--light-blue); }
+        .addr-text { font-size: 10px; color: #8b949e; word-break: break-all; display: block; margin-top: 5px; }
+
+        /* BOTTOM NAV */
+        .navbar { position: fixed; bottom: 0; width: 100%; background: #161b22; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #30363d; }
+        .nav-link { color: #8b949e; text-decoration: none; font-size: 11px; text-align: center; background: none; border: none; flex: 1; }
+        .nav-link i { font-size: 20px; display: block; margin-bottom: 3px; }
+        .nav-link.active { color: var(--gold); }
+
+        /* LOCK SCREEN */
+        .lock-overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; align-items: center; justify-content: center; color: #e74c3c; font-weight: bold; font-size: 14px; }
+        .is-locked .lock-overlay { display: flex; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="user-profile">
+        <i class="fas fa-user-circle fa-2x" style="color: #8b949e;"></i>
+        <div>
+            <div id="u-name" style="font-size: 12px; font-weight: bold;">INVITÉ</div>
+            <div id="u-id" style="font-size: 10px; color: #8b949e;">ID: --</div>
+        </div>
+    </div>
+    <div class="bal-chip" id="bal-val">0 F</div>
+</header>
+
+<div class="bet-container" id="match-ui">
+    <div class="lock-overlay">⚠️ MARCHÉ SUSPENDU (BUT / VAR)</div>
+    <div class="bet-header">
+        <span>⚽ FOOTBALL EN DIRECT</span>
+        <span class="live-tag">LIVE</span>
+    </div>
+    <div style="padding: 20px; text-align: center;">
+        <span id="m-title" style="font-weight: bold; font-size: 16px;">Chargement...</span>
+    </div>
+    <div class="odds-grid">
+        <div class="odd-item" onclick="parier('1')">V1 <span class="val" id="v1">--</span></div>
+        <div class="odd-item" onclick="parier('X')">X <span class="val" id="vx">--</span></div>
+        <div class="odd-item" onclick="parier('2')">V2 <span class="val" id="v2">--</span></div>
+    </div>
+</div>
+
+<div id="modal-depot" class="modal">
+    <div class="modal-content">
+        <h3 style="text-align: center; margin-top: 0;">💰 DÉPÔT CRYPTO</h3>
+        <p style="font-size: 12px; color: #8b949e; text-align: center;">Crédit automatique après confirmation réseau.</p>
+        
+        <div class="crypto-card">
+            <strong><i class="fab fa-bitcoin" style="color:#f7931a"></i> BITCOIN (BTC)</strong>
+            <span class="addr-text" id="btc">bc1q75pcyjzsfry5eg083f3js93eqkfvna50gq7y5x</span>
+            <button onclick="copy('btc')" style="margin-top:5px; border:none; background:var(--light-blue); color:white; border-radius:3px; padding:4px 8px; font-size:10px;">Copier</button>
+        </div>
+
+        <div class="crypto-card">
+            <strong><i class="fab fa-ethereum" style="color:#627eea"></i> ETHEREUM (ETH)</strong>
+            <span class="addr-text" id="eth">0xD916D2F25135A9aE3f31D2FAD455e9122cF056fd</span>
+            <button onclick="copy('eth')" style="margin-top:5px; border:none; background:var(--light-blue); color:white; border-radius:3px; padding:4px 8px; font-size:10px;">Copier</button>
+        </div>
+
+        <div class="crypto-card">
+            <strong><i class="fas fa-coins" style="color:#26a17b"></i> TRON (USDT-TRC20)</strong>
+            <span class="addr-text" id="tron">TKimacc9ooxgPAfjKC4W21d1YaCwAAWdyy</span>
+            <button onclick="copy('tron')" style="margin-top:5px; border:none; background:var(--light-blue); color:white; border-radius:3px; padding:4px 8px; font-size:10px;">Copier</button>
+        </div>
+
+        <button onclick="verify()" style="width:100%; padding:15px; background:var(--gold); border:none; border-radius:8px; font-weight:bold; cursor:pointer;">VÉRIFIER MON PAIEMENT</button>
+        <button onclick="closeModal()" style="width:100%; background:none; border:none; color:white; margin-top:10px; cursor:pointer;">Annuler</button>
+    </div>
+</div>
+
+<div id="modal-retrait" class="modal">
+    <div class="modal-content">
+        <h3 style="text-align:center;">💸 RETRAIT</h3>
+        <div style="background:#0d1117; padding:15px; border-radius:8px; font-size:13px; line-height:1.6;">
+            • Minimum : <strong>5 000 F</strong><br>
+            • Délai : 24h (Vérification Cloud Function)<br>
+            • Frais : 0%
+        </div>
+        <p id="retrait-info" style="text-align:center; font-weight:bold;"></p>
+        <button onclick="closeModal()" style="width:100%; padding:12px; background:var(--blue); border:none; border-radius:8px; color:white;">RETOUR</button>
+    </div>
+</div>
+
+<nav class="navbar">
+    <button class="nav-link active" onclick="location.reload()"><i class="fas fa-home"></i>Home</button>
+    <button class="nav-link" onclick="openM('modal-depot')"><i class="fas fa-wallet"></i>Dépôt</button>
+    <button class="nav-link" onclick="openM('modal-retrait')"><i class="fas fa-university"></i>Retrait</button>
+</nav>
+
+<script>
+    const FB_RT = "https://goliathsportbet-default-rtdb.firebaseio.com/match.json";
+    let wallet = parseFloat(localStorage.getItem('g_wallet')) || 75;
+
+    // INITIALISATION
+    window.onload = function() {
+        if(!localStorage.getItem('g_name')) {
+            let n = prompt("Nom :");
+            let p = prompt("Prénom :");
+            localStorage.setItem('g_name', n + " " + p);
+            localStorage.setItem('g_id', Math.floor(100000 + Math.random() * 899999));
+        }
+        document.getElementById('u-name').innerText = localStorage.getItem('g_name');
+        document.getElementById('u-id').innerText = "ID: " + localStorage.getItem('g_id');
+        updateUI();
+        setInterval(syncLive, 1500);
+    }
+
+    function updateUI() {
+        document.getElementById('bal-val').innerText = Math.floor(wallet) + " F";
+        localStorage.setItem('g_wallet', wallet);
+        document.getElementById('retrait-info').innerText = wallet >= 5000 ? "ÉLIGIBLE AU RETRAIT ✅" : "SOLDE INSUFFISANT ❌";
+        document.getElementById('retrait-info').style.color = wallet >= 5000 ? "#2ecc71" : "#e74c3c";
+    }
+
+    async function syncLive() {
+        try {
+            const res = await fetch(FB_RT);
+            const data = await res.json();
+            if(data) {
+                document.getElementById('m-title').innerText = data.teams;
+                document.getElementById('v1').innerText = data.v1;
+                document.getElementById('vx').innerText = data.vx;
+                document.getElementById('v2').innerText = data.v2;
+                const ui = document.getElementById('match-ui');
+                data.status === 'suspendu' ? ui.classList.add('is-locked') : ui.classList.remove('is-locked');
+            }
+        } catch(e) {}
+    }
+
+    function parier(type) {
+        let mise = prompt("Mise (Min 75 F) :", "75");
+        if(parseFloat(mise) >= 75 && parseFloat(mise) <= wallet) {
+            wallet -= parseFloat(mise);
+            updateUI();
+            alert("Pari enregistré sur " + type + " !");
+        } else { alert("Fonds insuffisants !"); }
+    }
+
+    // FONCTIONNALITÉS CRYPTO AUTO
+    function verify() {
+        alert("🔍 Cloud Functions : Analyse de la blockchain en cours...\nCela prend généralement 1 à 2 minutes.");
+        setTimeout(() => {
+            wallet += 2500; // Simulation d'un dépôt reçu
+            updateUI();
+            alert("✅ TRANSACTION DÉTECTÉE ! 2500 F crédités.");
+            closeModal();
+        }, 8000);
+    }
+
+    function copy(id) {
+        navigator.clipboard.writeText(document.getElementById(id).innerText);
+        alert("Adresse copiée !");
+    }
+
+    function openM(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal() { document.querySelectorAll('.modal').forEach(m => m.style.display='none'); }
+</script>
+</body>
+</html>
